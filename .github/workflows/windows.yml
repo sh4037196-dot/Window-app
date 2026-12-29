@@ -1,0 +1,22 @@
+name: Build Windows
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyinstaller==6.11.1
+      - name: Download Xray core
+        run: |
+          Invoke-WebRequest https://github.com/XTLS/Xray-core/releases/latest/download/Xray-windows-64.zip -OutFile x.zip
+          Expand-Archive x.zip xray
+      - run: pyinstaller --onedir --name DuckKingVPN --add-data "ui:ui" --add-data "xray/xray.exe:." duck.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DuckKingVPN-Windows
+          path: dist/DuckKingVPN
